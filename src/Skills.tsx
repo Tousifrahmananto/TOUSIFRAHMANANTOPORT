@@ -4,10 +4,14 @@ import { skillGroups } from "./skillData";
 export default function Skills({ onProjectLink }: { onProjectLink: () => void }) {
   const [groupIndex, setGroupIndex] = useState(0);
   const [expanded, setExpanded] = useState<string | null>(skillGroups[0].items[0].name);
+  const [toggled, setToggled] = useState(false);
+  const [switched, setSwitched] = useState(false);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const group = skillGroups[groupIndex];
-  const select = (index: number) => {
+  const select = (index: number, byPointer = false) => {
+    setSwitched(byPointer && index !== groupIndex);
     setGroupIndex(index);
+    setToggled(false);
     setExpanded(skillGroups[index].items[0].name);
   };
   return (
@@ -23,7 +27,7 @@ export default function Skills({ onProjectLink }: { onProjectLink: () => void })
               id={`skill-tab-${item.id}`} role="tab" type="button"
               aria-selected={index === groupIndex} aria-controls="skills-panel"
               tabIndex={index === groupIndex ? 0 : -1}
-              onClick={() => select(index)}
+              onClick={(event) => select(index, event.detail > 0)}
               onKeyDown={(event) => {
                 let next = index;
                 if (event.key === "ArrowDown" || event.key === "ArrowRight") next = (index + 1) % skillGroups.length;
@@ -40,17 +44,17 @@ export default function Skills({ onProjectLink }: { onProjectLink: () => void })
           ))}
         </div>
         <div key={group.id} id="skills-panel" role="tabpanel"
-          aria-labelledby={`skill-tab-${group.id}`} className="skills-panel">
+          aria-labelledby={`skill-tab-${group.id}`} className={`skills-panel${switched ? " is-switched" : ""}`}>
           <h3>{group.title}</h3>
           <p className="skills-intro">{group.intro}</p>
-          <div className="skills-list">
+          <div className={`skills-list${toggled ? " is-toggled" : ""}`}>
             {group.items.map((item, index) => {
               const open = expanded === item.name;
               const id = `skill-${group.id}-${index}`;
               return (
                 <div className="skill-row" key={item.name}>
                   <h4><button type="button" aria-expanded={open} aria-controls={`${id}-detail`}
-                    id={id} onClick={() => setExpanded(open ? null : item.name)}>
+                    id={id} onClick={() => { setToggled(true); setExpanded(open ? null : item.name); }}>
                     {item.name}<span aria-hidden="true">{open ? "−" : "+"}</span>
                   </button></h4>
                   <div id={`${id}-detail`} role="region" aria-labelledby={id} hidden={!open} className="skill-detail">

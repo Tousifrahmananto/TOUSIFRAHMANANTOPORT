@@ -20,38 +20,25 @@ export default function useScrollMotion() {
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
+          entry.target.classList.remove("is-waiting");
+          if (!root.classList.contains("keyboard-navigation"))
+            entry.target.classList.add("is-entering");
           entry.target.classList.add("is-revealed");
           observer.unobserve(entry.target);
         }
       },
-      { threshold: 0.08, rootMargin: "0px 0px -24px 0px" },
+      { threshold: 0.12 },
     );
-    const selectors = [
-      ".identity-sticky > img",
-      ".identity-sticky > h1",
-      ".section-heading",
-      ".project-heading",
-      ".project-visual",
-      ".research-content",
-      ".additional-work",
-      ".about-layout",
-      ".skills-layout",
-      ".credential-image",
-      ".contact-heading",
-      ".contact-bottom",
-    ].join(",");
+    // Only previews still below the fold wait to open. Anything already painted stays put.
     const register = () => {
-      main.querySelectorAll<HTMLElement>(selectors).forEach((element) => {
+      main.querySelectorAll(".project-visual").forEach((element) => {
         if (registered.has(element)) return;
         registered.add(element);
-        element.dataset.reveal = "";
-        const index = Array.from(element.parentElement?.children ?? []).indexOf(
-          element,
-        );
-        element.style.setProperty(
-          "--reveal-delay",
-          `${Math.min(Math.max(index, 0), 2) * 55}ms`,
-        );
+        if (element.getBoundingClientRect().top < innerHeight) {
+          element.classList.add("is-revealed");
+          return;
+        }
+        element.classList.add("is-waiting");
         observer.observe(element);
       });
     };
@@ -72,9 +59,8 @@ export default function useScrollMotion() {
       for (const record of records) {
         for (const node of record.removedNodes) {
           if (!(node instanceof Element)) continue;
-          observer.unobserve(node);
           node
-            .querySelectorAll("[data-reveal]")
+            .querySelectorAll(".project-visual")
             .forEach((element) => observer.unobserve(element));
         }
       }

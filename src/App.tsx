@@ -1,6 +1,7 @@
 import Skills from "./Skills";
 import useScrollMotion from "./useScrollMotion";
-import { useEffect, useRef, useState } from "react";
+import { inView, morph } from "./morph";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   email,
   github,
@@ -54,18 +55,45 @@ function Clock() {
     </span>
   );
 }
+const isIllustration = (project: Project) =>
+  ["afk", "medipay", "blog", "geomap", "workshop"].includes(project.id);
+function Preview({ project, eager }: { project: Project; eager?: boolean }) {
+  const illustration = isIllustration(project);
+  return <>
+    <img
+      src={`/images/${project.id}.${illustration ? "svg" : "jpg"}`}
+      alt={`${project.title} ${illustration ? "interface illustration" : "website preview"}`}
+      width="1440"
+      height="1000"
+      loading={eager ? "eager" : "lazy"}
+      fetchPriority={eager && project.id === "codeswitch" ? "high" : "auto"}
+    />
+    {illustration && (
+      <span className="preview-caption">
+        Interface illustration · Sample data
+      </span>
+    )}
+  </>;
+}
 function CaseStudy({
   project,
+  open,
   close,
 }: {
   project: Project | null;
+  open: boolean;
   close: () => void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    if (project) dialog.current?.showModal();
-    else dialog.current?.close();
-  }, [project]);
+  useLayoutEffect(() => {
+    const node = dialog.current;
+    if (!node) return;
+    if (!open) node.close();
+    else if (!node.open) {
+      node.showModal();
+      node.scrollTop = 0;
+    }
+  }, [open]);
   return (
     <dialog
       ref={dialog}
@@ -90,6 +118,9 @@ function CaseStudy({
           </div>
           <p className="eyebrow accent">{project.label}</p>
           <h2 id="case-title">{project.title}</h2>
+          <div className="case-visual">
+            <Preview project={project} eager />
+          </div>
           <ProjectNotes project={project} />
           <a className="text-link case-permalink" href={`/work/${project.id}/`}>Open full project page <Arrow /></a>
         </div>
@@ -104,13 +135,6 @@ function ProjectRow({
   project: Project;
   open: (project: Project) => void;
 }) {
-  const illustration = [
-    "afk",
-    "medipay",
-    "blog",
-    "geomap",
-    "workshop",
-  ].includes(project.id);
   return (
     <article
       id={`project-${project.id}`}
@@ -125,19 +149,7 @@ function ProjectRow({
         onClick={() => open(project)}
         aria-label={`Read project notes for ${project.title}`}
       >
-        <img
-          src={`/images/${project.id}.${illustration ? "svg" : "jpg"}`}
-          alt={`${project.title} ${illustration ? "interface illustration" : "website preview"}`}
-          width="1440"
-          height="1000"
-          loading={project.id === "codeswitch" ? "eager" : "lazy"}
-          fetchPriority={project.id === "codeswitch" ? "high" : "auto"}
-        />
-        {illustration && (
-          <span className="preview-caption">
-            Interface illustration · Sample data
-          </span>
-        )}
+        <Preview project={project} eager={project.id === "codeswitch"} />
         <span className="visual-open">
           <Arrow />
         </span>
@@ -228,6 +240,28 @@ function HomePage() {
   useScrollMotion();
   const [filter, setFilter] = useState("All work");
   const [selected, setSelected] = useState<Project | null>(null);
+  const [caseOpen, setCaseOpen] = useState(false);
+  const [filtered, setFiltered] = useState(false);
+  const thumbnail = (project: Project) =>
+    document.querySelector<HTMLElement>(`#project-${project.id} .project-visual`);
+  const caseVisual = () => document.querySelector<HTMLElement>(".case-visual");
+  const openProject = (project: Project) => {
+    const from = thumbnail(project);
+    morph(from && inView(from) ? from : null, caseVisual, () => {
+      setSelected(project);
+      setCaseOpen(true);
+    });
+  };
+  const closeProject = () => {
+    const to = selected && thumbnail(selected);
+    const atTop = (document.querySelector(".case-dialog")?.scrollTop ?? 0) < 120;
+    morph(
+      to && atTop && inView(to) ? caseVisual() : null,
+      () => to,
+      () => setCaseOpen(false),
+      true,
+    );
+  };
   const [active, setActive] = useState("home");
   const [copyStatus, setCopyStatus] = useState("");
   const copied = copyStatus === "Email copied.";
@@ -426,7 +460,11 @@ function HomePage() {
                   (name) => (
                     <button
                       key={name}
-                      onClick={() => setFilter(name)}
+                      onClick={(event) => {
+                        // detail is 0 for keyboard clicks, which stay instant.
+                        setFiltered(event.detail > 0 && name !== filter);
+                        setFilter(name);
+                      }}
                       aria-pressed={filter === name}
                       className={filter === name ? "active" : ""}
                     >
@@ -440,12 +478,12 @@ function HomePage() {
                 {visible.length} {visible.length === 1 ? "project" : "projects"}
               </span>
             </div>
-            <div className="project-list" key={filter}>
+            <div className={`project-list${filtered ? " is-filtered" : ""}`} key={filter}>
               {visible.map((project) => (
                 <ProjectRow
                   key={project.id}
                   project={project}
-                  open={setSelected}
+                  open={openProject}
                 />
               ))}
             </div>
@@ -635,7 +673,7 @@ function HomePage() {
               </div>
             </div>
           </section>
-          <Skills onProjectLink={() => setFilter("All work")} />
+          <Skills onProjectLink={() => { setFiltered(false); setFilter("All work"); }} />
           <section id="credentials" className="credentials section-shell">
             <div className="section-heading">
               <div>
@@ -768,7 +806,7 @@ function HomePage() {
           </footer>
         </div>
       </main>
-      <CaseStudy project={selected} close={() => setSelected(null)} />
+      <CaseStudy project={selected} open={caseOpen} close={closeProject} />
     </>
   );
 }

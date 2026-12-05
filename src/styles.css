@@ -365,7 +365,7 @@ button:focus-visible {
   height: 100%;
   object-fit: cover;
   object-position: center;
-  transition: transform 700ms var(--ease-out);
+  transition: transform 450ms var(--ease-out);
 }
 .project-visual:focus-visible {
   outline-offset: 6px;
@@ -928,62 +928,168 @@ body:has(dialog[open]) {
   transform: scaleX(var(--scroll-progress, 0));
   transform-origin: left;
 }
-/* One-time reveals leave the page readable when scripting or motion is disabled. */
-.motion-ready [data-reveal]:not(.is-revealed) {
-  opacity: 0.35;
-  transform: translateY(16px);
+/* The authored moment: each product preview opens like a window onto the work.
+   Keyframes leave no clip behind, so focus rings stay whole. */
+.motion-ready .project-visual.is-waiting {
+  clip-path: inset(14% 8% round 2px);
 }
-.motion-ready [data-reveal] {
+.motion-ready .project-visual.is-waiting > img {
+  transform: scale(1.14);
+}
+.motion-ready .project-visual.is-waiting:focus-visible {
+  clip-path: none;
+}
+.motion-ready .project-visual.is-waiting:focus-visible > img {
+  transform: none;
+  transition: none;
+}
+.motion-ready .project-visual.is-entering {
+  animation: preview-open 900ms var(--ease-out) backwards;
+}
+.motion-ready .project-visual.is-entering > img {
+  animation: preview-settle 1100ms var(--ease-out) backwards;
+}
+@keyframes preview-open {
+  from { clip-path: inset(14% 8% round 2px); }
+  to { clip-path: inset(0 round 2px); }
+}
+@keyframes preview-settle {
+  from { transform: scale(1.14); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Introduction arrives once, from first paint. */
+  .identity-sticky > * {
+    animation: rise-in 600ms var(--ease-out) backwards;
+  }
+  .identity-sticky > h1 { animation-delay: 60ms; }
+  .identity-sticky > .identity-role { animation-delay: 120ms; }
+  .identity-sticky > .identity-focus { animation-delay: 170ms; }
+  .identity-sticky > .availability { animation-delay: 220ms; }
+  .identity-sticky > .primary-link { animation-delay: 260ms; }
+  .project-list.is-filtered { animation: rise-in 240ms var(--ease-out); }
+  .skills-panel.is-switched { animation: rise-in 220ms var(--ease-out); }
+}
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(10px); }
+}
+
+/* Project notes: enter at 260ms, leave faster. */
+.case-dialog {
+  opacity: 0;
+  transform: translateY(8px) scale(0.97);
   transition:
-    opacity 600ms var(--ease-out),
-    transform 700ms var(--ease-out);
-  transition-delay: var(--reveal-delay, 0ms);
+    opacity 160ms var(--ease-out),
+    transform 160ms var(--ease-out),
+    overlay 160ms allow-discrete,
+    display 160ms allow-discrete;
 }
-.motion-ready [data-reveal].is-revealed,
-.motion-ready [data-reveal]:focus-within {
+.case-dialog::backdrop {
+  opacity: 0;
+  transition:
+    opacity 160ms ease,
+    overlay 160ms allow-discrete,
+    display 160ms allow-discrete;
+}
+.case-dialog[open] {
   opacity: 1;
-  transform: translateY(0);
+  transform: none;
+  transition-duration: 260ms;
 }
-.motion-ready .project-visual[data-reveal] {
-  transition:
-    opacity 700ms var(--ease-out),
-    transform 850ms var(--ease-out),
-    clip-path 850ms var(--ease-out);
-  clip-path: inset(0);
-}
-.motion-ready .project-visual[data-reveal]:not(.is-revealed) {
-  clip-path: inset(5% 0 5% 0);
-  transform: translateY(16px);
+.case-dialog[open]::backdrop {
+  opacity: 1;
+  transition-duration: 260ms;
 }
 @starting-style {
   .case-dialog[open] {
     opacity: 0;
-    transform: translateY(12px) scale(0.985);
+    transform: translateY(12px) scale(0.97);
   }
   .case-dialog[open]::backdrop {
     opacity: 0;
   }
 }
-.case-dialog[open] {
+.case-visual {
+  position: relative;
+  aspect-ratio: 888/497;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #e9edf5;
+  margin-bottom: 28px;
+}
+.case-visual > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* While a preview travels, the view transition owns all the motion. */
+.morphing .case-dialog,
+.morphing .case-dialog::backdrop {
+  transition: none;
+}
+::view-transition-group(project-preview) {
+  animation-duration: 380ms;
+  animation-timing-function: var(--ease-in-out);
+}
+::view-transition-old(project-preview),
+::view-transition-new(project-preview) {
+  height: 100%;
+  object-fit: cover;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 260ms;
+}
+.morph-closing::view-transition-group(project-preview) {
+  animation-duration: 300ms;
+}
+.morph-closing::view-transition-old(root),
+.morph-closing::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+
+/* Skill evidence opens and closes. Browsers without interpolate-size fade only. */
+:root {
+  interpolate-size: allow-keywords;
+}
+.is-toggled .skill-detail {
+  height: auto;
+  overflow: clip;
+  overflow-clip-margin: 8px;
   transition:
-    opacity 220ms var(--ease-out),
-    transform 250ms var(--ease-out);
+    height 220ms var(--ease-out),
+    padding 220ms var(--ease-out),
+    opacity 180ms ease,
+    display 220ms allow-discrete;
 }
-.case-dialog[open]::backdrop {
-  transition: opacity 200ms ease;
+.is-toggled .skill-detail[hidden] {
+  height: 0;
+  padding-bottom: 0;
+  opacity: 0;
 }
-.skill-detail:not([hidden]) {
-  animation: detail-enter 200ms var(--ease-out) both;
-}
-@keyframes detail-enter {
-  from {
-    opacity: 0.5;
-    transform: translateY(5px);
+@starting-style {
+  .is-toggled .skill-detail:not([hidden]) {
+    height: 0;
+    padding-bottom: 0;
+    opacity: 0;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+}
+
+/* Press feedback stays quick everywhere. */
+.filters button {
+  transition:
+    color 160ms ease,
+    border-color 160ms ease,
+    transform 140ms var(--ease-out);
+}
+.close-button,
+.skill-row h4 button {
+  transition:
+    color 160ms ease,
+    transform 140ms var(--ease-out);
+}
+.project-visual {
+  transition: transform 160ms var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
   a:hover,
@@ -1017,6 +1123,9 @@ body:has(dialog[open]) {
 }
 button:active:not([role="tab"]) {
   transform: scale(0.98);
+}
+button.project-visual:active {
+  transform: scale(0.99);
 }
 @media (min-width: 901px) and (max-height: 950px) {
   .identity-sticky {
@@ -1288,7 +1397,8 @@ button:active:not([role="tab"]) {
     font-size: 13px;
     margin-top: 10px;
   }
-  .project-visual {
+  .project-visual,
+  .case-visual {
     aspect-ratio: 1.5;
   }
   .project-visual > img {
@@ -1458,13 +1568,24 @@ button:active:not([role="tab"]) {
     transition: none !important;
     scroll-behavior: auto !important;
   }
-  .motion-ready [data-reveal],
-  .motion-ready .project-visual[data-reveal] {
-    opacity: 1 !important;
+  /* The panel leads on the way in and trails on the way out, so it never greys. */
+  .case-dialog,
+  .case-dialog[open]::backdrop {
     transform: none !important;
-    clip-path: none !important;
+    transition:
+      opacity 150ms ease-in-out,
+      overlay 150ms allow-discrete,
+      display 150ms allow-discrete !important;
+  }
+  .case-dialog[open],
+  .case-dialog::backdrop {
+    transition:
+      opacity 90ms var(--ease-out),
+      overlay 150ms allow-discrete,
+      display 150ms allow-discrete !important;
   }
 }
 .header-resume svg, .project-links svg { vertical-align: middle; margin-left: 6px; }
 .keyboard-navigation { scroll-behavior: auto; }
-.keyboard-navigation .skill-detail, .keyboard-navigation .case-dialog[open], .keyboard-navigation .case-dialog[open]::backdrop { animation: none; transition: none; }
+.keyboard-navigation .project-visual > img { transition: none; }
+.keyboard-navigation .skill-detail, .keyboard-navigation .case-dialog, .keyboard-navigation .case-dialog::backdrop { animation: none; transition: none !important; }
