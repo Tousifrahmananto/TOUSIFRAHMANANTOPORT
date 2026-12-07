@@ -1589,3 +1589,225 @@ button.project-visual:active {
 .keyboard-navigation { scroll-behavior: auto; }
 .keyboard-navigation .project-visual > img { transition: none; }
 .keyboard-navigation .skill-detail, .keyboard-navigation .case-dialog, .keyboard-navigation .case-dialog::backdrop { animation: none; transition: none !important; }
+
+/* Theme toggle. A sun in light; in dark its core swells and a shadow bites it into a moon. */
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0 -10px 0 -6px;
+  padding: 0;
+  border: 0;
+  border-radius: 2px;
+  background: none;
+  transition:
+    color 160ms ease,
+    transform 140ms var(--ease-out);
+}
+.theme-toggle svg * {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 520ms var(--ease-out),
+    opacity 260ms ease;
+}
+.theme-bite {
+  transform: translate(8px, -8px);
+}
+[data-theme="dark"] .theme-bite {
+  transform: none;
+}
+[data-theme="dark"] .theme-core {
+  transform: scale(1.5);
+}
+[data-theme="dark"] .theme-rays {
+  opacity: 0;
+  transform: rotate(-70deg) scale(0.5);
+}
+@media (max-width: 900px) {
+  .site-header {
+    grid-template-columns: 1fr auto auto;
+  }
+  .theme-toggle {
+    grid-row: 1;
+    grid-column: 3;
+    margin: 0 -10px 0 0;
+  }
+}
+
+/* While the theme spreads from the pointer, the circle owns the motion. */
+.theme-switching::view-transition-old(root),
+.theme-switching::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* ───────── Dark theme: night over the working index ───────── */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  color: #e8ebf2;
+  background: #0b0d12;
+  --paper: #0b0d12;
+  --ink: #e8ebf2;
+  --muted: #98a1b3;
+  --line: #232836;
+  --accent: #8eaaff;
+  --accent-strong: #2357e8;
+  --surface: #11141b;
+}
+[data-theme="dark"] {
+  scrollbar-color: #3a4152 var(--paper);
+}
+[data-theme="dark"] ::selection {
+  background: #2b3d78;
+  color: #fff;
+}
+[data-theme="dark"] .skip-link {
+  color: var(--paper);
+}
+.field {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1400ms ease;
+}
+.field.is-live {
+  opacity: 1;
+}
+[data-theme="dark"] .portfolio-layout {
+  position: relative;
+  z-index: 1;
+}
+[data-theme="dark"] .site-header {
+  background: color-mix(in oklab, var(--paper) 76%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  backdrop-filter: blur(18px) saturate(1.3);
+}
+[data-theme="dark"] .primary-link {
+  background: var(--accent-strong);
+  color: #fff;
+  box-shadow: 0 10px 30px -12px rgb(35 87 232 / 0.7);
+}
+[data-theme="dark"] .project-visual,
+[data-theme="dark"] .case-visual {
+  background: var(--surface);
+}
+[data-theme="dark"] .skills {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  --muted: #a7b0c2;
+  --line: #2a3040;
+}
+[data-theme="dark"] .credential-image {
+  background: var(--surface);
+}
+[data-theme="dark"] .credential-image img {
+  filter: brightness(0.92);
+}
+[data-theme="dark"] .case-dialog {
+  background: var(--surface);
+}
+[data-theme="dark"] .case-dialog::backdrop {
+  background: rgb(3 4 8 / 0.72);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+[data-theme="dark"] .copy-email.is-copied {
+  color: var(--paper);
+}
+
+/* A light follows the pointer over each preview and catches its edge. */
+[data-theme="dark"] .project-visual::before,
+[data-theme="dark"] .project-visual::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 420ms ease;
+}
+[data-theme="dark"] .project-visual::after {
+  background: radial-gradient(
+    460px circle at var(--light-x, 50%) var(--light-y, 50%),
+    rgb(142 170 255 / 0.2),
+    transparent 62%
+  );
+  mix-blend-mode: screen;
+}
+[data-theme="dark"] .project-visual::before {
+  z-index: 1;
+  padding: 1px;
+  background: radial-gradient(
+    300px circle at var(--light-x, 50%) var(--light-y, 50%),
+    rgb(190 206 255 / 0.9),
+    transparent 70%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-theme="dark"] .project-visual:hover::before,
+  [data-theme="dark"] .project-visual:hover::after {
+    opacity: 1;
+  }
+  [data-theme="dark"] .primary-link:hover {
+    background: #3a6bff;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The introduction surfaces out of a blur, the portrait opens from below. */
+  [data-theme="dark"]:not(.intro-done) .identity-sticky > * {
+    animation-name: rise-blur;
+    animation-duration: 1000ms;
+  }
+  [data-theme="dark"]:not(.intro-done) .identity-sticky > .identity-portrait {
+    animation-name: portrait-open;
+    animation-duration: 1300ms;
+  }
+  .intro-done .identity-sticky > * {
+    animation: none;
+  }
+}
+@keyframes rise-blur {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+    filter: blur(10px);
+  }
+}
+@keyframes portrait-open {
+  from {
+    clip-path: inset(100% 0 0 0);
+    transform: scale(1.06);
+  }
+}
+
+/* Headings rise out of their own baseline as they reach the reader. */
+.motion-ready[data-theme="dark"] .reveal-wait {
+  opacity: 0;
+}
+.motion-ready[data-theme="dark"] .reveal-in {
+  animation: heading-rise 1100ms var(--ease-out) backwards;
+}
+@keyframes heading-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em);
+    clip-path: inset(100% -10% -20% -10%);
+    filter: blur(8px);
+  }
+  60% {
+    filter: blur(0);
+  }
+  to {
+    clip-path: inset(-20% -10% -20% -10%);
+  }
+}

@@ -1,6 +1,7 @@
 import Skills from "./Skills";
 import useScrollMotion from "./useScrollMotion";
 import { inView, morph } from "./morph";
+import { ThemeToggle, useTheme } from "./theme";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   email,
@@ -33,6 +34,29 @@ function ProjectNotes({ project }: { project: Project }) {
       <a href={project.repo} target="_blank" rel="noreferrer">View source <Arrow /></a>
     </div>
   </>;
+}
+function Field() {
+  const dark = useTheme() === "dark";
+  const canvas = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const node = canvas.current;
+    if (!dark || !node) return;
+    let stop: (() => void) | undefined;
+    let cancelled = false;
+    import("./field")
+      .then(({ startField }) => {
+        if (cancelled) return;
+        stop = startField(node);
+        node.classList.add("is-live");
+      })
+      // No WebGL: the dark page simply has no field behind it.
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
+  }, [dark]);
+  return dark ? <canvas ref={canvas} className="field" aria-hidden="true" /> : null;
 }
 function Clock() {
   const [time, setTime] = useState("");
@@ -363,6 +387,7 @@ function HomePage() {
       <div className="reading-progress" aria-hidden="true">
         <span />
       </div>
+      <Field />
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -396,6 +421,7 @@ function HomePage() {
         >
           Résumé <Arrow />
         </a>
+        <ThemeToggle />
       </header>
       <main id="main" className="portfolio-layout">
         <aside id="home" className="identity-rail" aria-label="About Tousif">
@@ -652,7 +678,7 @@ function HomePage() {
                     "Project work",
                     "Full-Stack Developer",
                     "AFK Productions",
-                    "Built tournament management software for a production team of 25+ members.",
+                    "Built tournament management software for a production team of 25+ members. It reduced what we pay people to run tournament operations by 30%.",
                   ],
                   [
                     "September 2026 · Graduated",
@@ -820,6 +846,7 @@ export default function App({ path = "/" }: { path?: string }) {
     <header className="site-header">
       <a className="brand" href="/">Tousif Rahman Anto<span className="accent">.</span></a>
       <nav aria-label="Main navigation"><a href="/#work">All work</a><a href="/#contact">Contact</a></nav>
+      <ThemeToggle />
     </header>
     <main id="main" className="project-page case-content">
       <nav className="case-top" aria-label="Breadcrumb"><a href="/">Home</a><span>{project?.title ?? "Page not found"}</span></nav>

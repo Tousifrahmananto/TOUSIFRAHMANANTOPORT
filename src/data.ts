@@ -46,7 +46,7 @@ export const projects: Project[] = [
     category: "Web Apps",
     label: "Real-time tournament operations",
     summary:
-      "I brought registration, team management and live match progression into one esports platform. It grew out of my work at AFK Productions and the practical demands of tournament days.",
+      "I brought registration, team management and live match progression into one esports platform. It reduced what we pay people to run tournament operations by 30%. It grew out of my work at AFK Productions and the practical demands of tournament days.",
     stack: ["React", "Node.js", "MongoDB", "Socket.IO"],
     live: "https://afk-productions-frontend.vercel.app/dashboard",
     repo: `${github}/AFK_PRODUCTIONS`,

@@ -4,6 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f8f9fc" />
+    <script>
+      // Runs before paint, so nobody sees the wrong theme flash. A choice made this visit
+      // with the toggle wins; otherwise it is day or night on the visitor's own clock.
+      try {
+        var t = sessionStorage.getItem("theme");
+        var hour = new Date().getHours();
+        if (t !== "dark" && t !== "light") t = hour >= 6 && hour < 18 ? "light" : "dark";
+        document.documentElement.dataset.theme = t;
+        if (t === "dark") document.querySelector('meta[name="theme-color"]').content = "#0b0d12";
+      } catch (e) {}
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>Tousif Rahman Anto | Backend &amp; Full-Stack Developer</title>
   </head>

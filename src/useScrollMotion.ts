@@ -1,5 +1,8 @@
 import { useEffect } from "react";
 
+const headings =
+  ".section-heading h2, .contact h2, .research h3, .additional-work h3, .experience-heading h3";
+
 export default function useScrollMotion() {
   useEffect(() => {
     const root = document.documentElement;
@@ -20,10 +23,11 @@ export default function useScrollMotion() {
       (entries) => {
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
-          entry.target.classList.remove("is-waiting");
+          const heading = entry.target.classList.contains("reveal-wait");
+          entry.target.classList.remove(heading ? "reveal-wait" : "is-waiting");
           if (!root.classList.contains("keyboard-navigation"))
-            entry.target.classList.add("is-entering");
-          entry.target.classList.add("is-revealed");
+            entry.target.classList.add(heading ? "reveal-in" : "is-entering");
+          if (!heading) entry.target.classList.add("is-revealed");
           observer.unobserve(entry.target);
         }
       },
@@ -41,8 +45,32 @@ export default function useScrollMotion() {
         element.classList.add("is-waiting");
         observer.observe(element);
       });
+      // Headings rise out of their own baseline. Only the dark theme styles this.
+      main.querySelectorAll(headings).forEach((element) => {
+        if (registered.has(element)) return;
+        registered.add(element);
+        if (element.getBoundingClientRect().top < innerHeight * 0.9) return;
+        element.classList.add("reveal-wait");
+        observer.observe(element);
+      });
     };
     register();
+    const introDone = setTimeout(() => root.classList.add("intro-done"), 1600);
+
+    // A soft light follows the pointer across a preview. Only the dark theme draws it.
+    let light = 0;
+    const follow = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse" || light) return;
+      light = requestAnimationFrame(() => {
+        light = 0;
+        const target = event.target instanceof Element ? event.target.closest<HTMLElement>(".project-visual") : null;
+        if (!target) return;
+        const box = target.getBoundingClientRect();
+        target.style.setProperty("--light-x", `${event.clientX - box.left}px`);
+        target.style.setProperty("--light-y", `${event.clientY - box.top}px`);
+      });
+    };
+    main.addEventListener("pointermove", follow, { passive: true });
 
     let frame = 0;
     const updateProgress = () => {
@@ -60,7 +88,7 @@ export default function useScrollMotion() {
         for (const node of record.removedNodes) {
           if (!(node instanceof Element)) continue;
           node
-            .querySelectorAll(".project-visual")
+            .querySelectorAll(`.project-visual, ${headings}`)
             .forEach((element) => observer.unobserve(element));
         }
       }
@@ -73,6 +101,9 @@ export default function useScrollMotion() {
     main.addEventListener("load", scheduleProgress, true);
     scheduleProgress();
     return () => {
+      clearTimeout(introDone);
+      cancelAnimationFrame(light);
+      main.removeEventListener("pointermove", follow);
       observer.disconnect();
       changes.disconnect();
       cancelAnimationFrame(frame);
