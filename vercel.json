@@ -3,6 +3,7 @@
   "outputDirectory": "dist",
   "framework": "vite",
   "redirects": [
+    { "source": "/:path*", "has": [{ "type": "host", "value": "tousifrahmananto.me" }], "destination": "https://www.tousifrahmananto.me/:path*", "permanent": true },
     { "source": "/projects", "destination": "/#work", "permanent": true },
     { "source": "/projects.html", "destination": "/#work", "permanent": true },
     { "source": "/hobbies", "destination": "/#about", "permanent": true },
