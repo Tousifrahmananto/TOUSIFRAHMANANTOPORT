@@ -2,6 +2,7 @@ import Skills from "./Skills";
 import useScrollMotion from "./useScrollMotion";
 import { inView, morph } from "./morph";
 import { ThemeToggle, useTheme } from "./theme";
+import { startPremium } from "./premium";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   email,
@@ -35,28 +36,10 @@ function ProjectNotes({ project }: { project: Project }) {
     </div>
   </>;
 }
-function Field() {
+function Ambient() {
   const dark = useTheme() === "dark";
-  const canvas = useRef<HTMLCanvasElement>(null);
-  useEffect(() => {
-    const node = canvas.current;
-    if (!dark || !node) return;
-    let stop: (() => void) | undefined;
-    let cancelled = false;
-    import("./field")
-      .then(({ startField }) => {
-        if (cancelled) return;
-        stop = startField(node);
-        node.classList.add("is-live");
-      })
-      // No WebGL: the dark page simply has no field behind it.
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-      stop?.();
-    };
-  }, [dark]);
-  return dark ? <canvas ref={canvas} className="field" aria-hidden="true" /> : null;
+  useEffect(() => (dark ? startPremium() : undefined), [dark]);
+  return null;
 }
 function Clock() {
   const [time, setTime] = useState("");
@@ -387,7 +370,7 @@ function HomePage() {
       <div className="reading-progress" aria-hidden="true">
         <span />
       </div>
-      <Field />
+      <Ambient />
       <a className="skip-link" href="#main">
         Skip to content
       </a>

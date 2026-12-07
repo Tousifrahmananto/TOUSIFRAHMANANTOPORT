@@ -1666,19 +1666,6 @@ button.project-visual:active {
 [data-theme="dark"] .skip-link {
   color: var(--paper);
 }
-.field {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 1400ms ease;
-}
-.field.is-live {
-  opacity: 1;
-}
 [data-theme="dark"] .portfolio-layout {
   position: relative;
   z-index: 1;
@@ -1809,5 +1796,137 @@ button.project-visual:active {
   }
   to {
     clip-path: inset(-20% -10% -20% -10%);
+  }
+}
+
+/* Room light: a soft cobalt glow that drifts after the pointer, behind the page. */
+.room-light {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: 1100px;
+  height: 1100px;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgb(64 104 255 / 0.11), rgb(64 104 255 / 0.04) 45%, transparent);
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+.cursor-on .room-light {
+  opacity: 1;
+}
+
+/* Film grain keeps the dark ground from reading as flat digital black. */
+[data-theme="dark"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Cursor: a ring that trails the pointer, grows over controls and becomes a
+   filled View disc over a project. */
+.cursor-ring,
+.cursor-label {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 80;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.cursor-ring {
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgb(142 170 255 / 0.55);
+  border-radius: 50%;
+  transition:
+    opacity 200ms ease,
+    background-color 260ms ease,
+    border-color 260ms ease;
+}
+.cursor-on .cursor-ring {
+  opacity: 1;
+}
+.cursor-ring[data-mode="link"] {
+  border-color: rgb(142 170 255 / 0.35);
+  background: rgb(142 170 255 / 0.06);
+}
+.cursor-ring[data-mode="view"] {
+  border-color: transparent;
+  background: rgb(232 236 246 / 0.94);
+}
+.cursor-label {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: #0b0d12;
+}
+.cursor-on .cursor-label[data-mode="view"] {
+  opacity: 1;
+  transition-delay: 80ms;
+}
+.keyboard-navigation .cursor-ring,
+.keyboard-navigation .cursor-label,
+body:has(dialog[open]) .cursor-ring,
+body:has(dialog[open]) .cursor-label {
+  opacity: 0 !important;
+}
+.cursor-on[data-theme="dark"] .project-visual {
+  cursor: none;
+}
+
+/* Project cards tilt toward the pointer and lift off the page. */
+[data-theme="dark"] .project-visual {
+  transition:
+    transform 600ms var(--ease-out),
+    box-shadow 600ms var(--ease-out);
+  box-shadow: 0 0 0 1px var(--line);
+}
+@media (hover: hover) and (pointer: fine) {
+  [data-theme="dark"] .project-visual:hover {
+    box-shadow:
+      0 0 0 1px rgb(142 170 255 / 0.18),
+      0 40px 80px -36px rgb(0 0 0 / 0.9),
+      0 24px 60px -40px rgb(35 87 232 / 0.55);
+  }
+}
+[data-theme="dark"] .primary-link,
+[data-theme="dark"] .theme-toggle,
+[data-theme="dark"] .header-resume,
+[data-theme="dark"] .copy-email {
+  transition:
+    translate 500ms var(--ease-out),
+    background-color 160ms ease,
+    color 160ms ease,
+    transform 140ms var(--ease-out);
+}
+
+/* Images drift a little inside their frames as the page scrolls past. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-theme="dark"] .project-visual > img {
+      scale: 1.05;
+      animation: frame-drift linear both;
+      animation-timeline: view();
+    }
+    .motion-ready[data-theme="dark"] .project-visual.is-entering > img {
+      animation:
+        preview-settle 1100ms var(--ease-out) backwards,
+        frame-drift linear both;
+      animation-timeline: auto, view();
+    }
+  }
+}
+@keyframes frame-drift {
+  from {
+    translate: 0 -2%;
+  }
+  to {
+    translate: 0 2%;
   }
 }
