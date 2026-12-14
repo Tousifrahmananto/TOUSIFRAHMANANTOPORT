@@ -10,7 +10,7 @@ function apply(theme: Theme) {
   document.documentElement.dataset.theme = theme;
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute("content", theme === "dark" ? "#0b0d12" : "#f8f9fc");
+    ?.setAttribute("content", theme === "dark" ? "#121417" : "#ffffff");
   try {
     sessionStorage.setItem("theme", theme);
   } catch {
@@ -27,12 +27,13 @@ export function useTheme() {
   );
 }
 
-/* The new theme spreads from the pointer as a circle. Keyboard and reduced
-   motion switch instantly. */
-function switchTheme(event: React.MouseEvent) {
+/* The new theme wipes down the screen like a terminal clearing, from the top.
+   Keyboard, typed commands and reduced motion switch instantly. */
+export function toggleTheme(event?: React.MouseEvent) {
   const next: Theme = read() === "dark" ? "light" : "dark";
   const root = document.documentElement;
   if (
+    !event ||
     !document.startViewTransition ||
     event.detail === 0 ||
     root.classList.contains("morphing") ||
@@ -41,26 +42,16 @@ function switchTheme(event: React.MouseEvent) {
     apply(next);
     return;
   }
-  const { clientX: x, clientY: y } = event;
-  const radius = Math.hypot(
-    Math.max(x, innerWidth - x),
-    Math.max(y, innerHeight - y),
-  );
   root.classList.add("theme-switching");
   const transition = document.startViewTransition(() =>
     flushSync(() => apply(next)),
   );
   transition.ready.then(() =>
     root.animate(
+      { clipPath: ["inset(0 0 100% 0)", "inset(0 0 0 0)"] },
       {
-        clipPath: [
-          `circle(0px at ${x}px ${y}px)`,
-          `circle(${radius}px at ${x}px ${y}px)`,
-        ],
-      },
-      {
-        duration: 760,
-        easing: "cubic-bezier(0.77, 0, 0.175, 1)",
+        duration: 520,
+        easing: "steps(18, end)",
         pseudoElement: "::view-transition-new(root)",
       },
     ),
@@ -75,20 +66,12 @@ export function ThemeToggle() {
     <button
       type="button"
       className="theme-toggle"
-      onClick={switchTheme}
+      onClick={toggleTheme}
       aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}
       aria-pressed={dark}
     >
-      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-        <mask id="theme-moon">
-          <rect width="24" height="24" fill="white" />
-          <circle className="theme-bite" cx="17" cy="7" r="6" fill="black" />
-        </mask>
-        <circle className="theme-core" cx="12" cy="12" r="5" fill="currentColor" stroke="none" mask="url(#theme-moon)" />
-        <g className="theme-rays">
-          <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
-        </g>
-      </svg>
+      <span aria-hidden="true">:set bg=</span>
+      <span aria-hidden="true" className="theme-value">{dark ? "dark" : "light"}</span>
     </button>
   );
 }
