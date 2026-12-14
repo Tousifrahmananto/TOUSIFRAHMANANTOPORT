@@ -1,5 +1,6 @@
 import Skills from "./Skills";
 import GitLog from "./GitLog";
+import useScrollMotion from "./useScrollMotion";
 import Terminal from "./Terminal";
 import { inView, morph } from "./morph";
 import { ThemeToggle } from "./theme";
@@ -138,20 +139,6 @@ const boot = [
   "Started tousif.service.",
 ];
 
-function useKeyboardMode() {
-  useEffect(() => {
-    const root = document.documentElement;
-    const keyboard = () => root.classList.add("keyboard-navigation");
-    const pointer = () => root.classList.remove("keyboard-navigation");
-    addEventListener("keydown", keyboard);
-    addEventListener("pointerdown", pointer, { passive: true });
-    return () => {
-      removeEventListener("keydown", keyboard);
-      removeEventListener("pointerdown", pointer);
-    };
-  }, []);
-}
-
 function Header({ active }: { active?: string }) {
   return (
     <header className="site-header">
@@ -174,7 +161,7 @@ function Header({ active }: { active?: string }) {
 }
 
 function HomePage() {
-  useKeyboardMode();
+  useScrollMotion();
   const [filter, setFilter] = useState("All work");
   const [selected, setSelected] = useState<Project | null>(null);
   const [caseOpen, setCaseOpen] = useState(false);
@@ -262,6 +249,7 @@ function HomePage() {
   const running = projects.filter((project) => project.live).length;
   return (
     <>
+      <div className="reading-progress" aria-hidden="true"><span /></div>
       <a className="skip-link" href="#main">Skip to content</a>
       <Header active={active} />
       <main id="main" className="paper">

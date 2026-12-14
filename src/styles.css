@@ -402,6 +402,30 @@ h2 { font-size: clamp(1.8rem, 3.6vw, 2.75rem); font-weight: 800; letter-spacing:
   .project-visual:hover { transform: none; }
 }
 .keyboard-navigation { scroll-behavior: auto; }
+.keyboard-navigation .reveal-wait { opacity: 1; }
+
+/* Scroll motion: a progress bar along the top, previews that open like a window,
+   and headings that type themselves out as they arrive. */
+.reading-progress { position: fixed; inset: 0 0 auto; height: 3px; z-index: 60; pointer-events: none; }
+.reading-progress span {
+  display: block; height: 100%; background: var(--ok);
+  transform: scaleX(var(--scroll-progress, 0)); transform-origin: left;
+}
+.motion-ready .project-visual.is-waiting { clip-path: inset(14% 8%); }
+.motion-ready .project-visual.is-waiting > img { transform: scale(1.14); }
+.motion-ready .project-visual.is-waiting:focus-visible { clip-path: none; }
+.motion-ready .project-visual.is-waiting:focus-visible > img { transform: none; }
+.motion-ready .project-visual.is-entering { animation: preview-open 900ms var(--ease-out) backwards; }
+.motion-ready .project-visual.is-entering > img { animation: preview-settle 1100ms var(--ease-out) backwards; }
+@keyframes preview-open { from { clip-path: inset(14% 8%); } to { clip-path: inset(0); } }
+@keyframes preview-settle { from { transform: scale(1.14); } }
+.motion-ready .reveal-wait { opacity: 0; }
+.motion-ready .reveal-in { animation: type-heading 700ms steps(24, end) backwards; }
+@keyframes type-heading { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% 0 -20% 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .reading-progress { display: none; }
+  .motion-ready .reveal-wait { opacity: 1; }
+}
 
 .morphing .case-dialog, .morphing .case-dialog::backdrop { animation: none; transition: none; }
 ::view-transition-group(project-preview) { animation-duration: 380ms; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }

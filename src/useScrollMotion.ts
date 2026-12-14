@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 
 const headings =
-  ".section-heading h2, .contact h2, .research h3, .additional-work h3, .experience-heading h3";
+  ".paper > section h2, .research h3, .additional-work h3, .experience h3, .skills-panel h3";
 
 export default function useScrollMotion() {
   useEffect(() => {
@@ -45,7 +45,7 @@ export default function useScrollMotion() {
         element.classList.add("is-waiting");
         observer.observe(element);
       });
-      // Headings rise out of their own baseline. Only the dark theme styles this.
+      // Headings type themselves out as they reach the reader.
       main.querySelectorAll(headings).forEach((element) => {
         if (registered.has(element)) return;
         registered.add(element);
